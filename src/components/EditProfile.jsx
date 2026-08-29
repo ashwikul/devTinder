@@ -1,0 +1,172 @@
+import React, { useState } from "react";
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import UserCard from "./UserCard";
+import axios from "axios";
+import { BASE_URL } from "../utils/constants";
+import { addUser } from "../store/userSlice";
+
+const EditProfile = ({ user }) => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const [firstName, setFirstName] = useState(user.firstName);
+  const [lastName, setLastName] = useState(user.lastName);
+  const [age, setAge] = useState(user.age);
+  const [gender, setGender] = useState(user.gender);
+  const [about, setAbout] = useState(user.about);
+  const [photoUrl, setPhotoUrl] = useState(user.photoUrl);
+  const [error, setError] = useState("");
+  const [showToast, setShowToast] = useState(false);
+
+  const saveProfile = async () => {
+    //clear errors
+    setError("");
+    try {
+      const res = await axios.patch(
+        BASE_URL + "/profile/edit",
+        {
+          firstName,
+          lastName,
+          age,
+          gender,
+          about,
+          photoUrl,
+        },
+        { withCredentials: true },
+      );
+
+      dispatch(addUser(res?.data?.data));
+      setShowToast(true);
+      setTimeout(() => setShowToast(false), 400);
+    } catch (e) {
+      setError(e.response.data);
+    }
+  };
+  return (
+    <div className=" flex gap-4 justify-center mt-10">
+      <div className="card bg-base-300 w-96 shadow-sm ">
+        <div className="card-body">
+          <h2 className="card-title justify-center">Edit Profile</h2>
+          {/* email */}
+
+          <fieldset className="fieldset">
+            <label className="label" htmlFor="firstName">
+              First Name
+            </label>
+            <input
+              type="text"
+              value={firstName}
+              id="firstName"
+              className="input"
+              placeholder="First Name"
+              onChange={(e) => setFirstName(e.target.value)}
+            />
+          </fieldset>
+          <fieldset className="fieldset">
+            <label className="label" htmlFor="lastName">
+              Last Name
+            </label>
+            <input
+              type="text"
+              value={lastName}
+              id="lastName"
+              className="input"
+              placeholder=" Last Name"
+              onChange={(e) => setLastName(e.target.value)}
+            />
+          </fieldset>
+          <fieldset className="fieldset">
+            <label className="label" htmlFor="photoUrl">
+              Photo URL
+            </label>
+            <input
+              type="text"
+              value={photoUrl}
+              id="photoUrl"
+              className="input"
+              placeholder="Photo URL"
+              onChange={(e) => setPhotoUrl(e.target.value)}
+            />
+          </fieldset>
+          <div className="flex gap-5 items-center">
+            <fieldset className="fieldset">
+              <label className="label" htmlFor="age">
+                Age
+              </label>
+              <input
+                type="number"
+                value={age}
+                id="age"
+                className="input"
+                placeholder="Age"
+                onChange={(e) => setAge(e.target.value)}
+              />
+            </fieldset>
+
+            <fieldset className="fieldset">
+              <label className="label">Gender</label>
+              <div className="dropdown ">
+                <div
+                  tabIndex={0}
+                  role="button"
+                  className="btn m-1 capitalize input"
+                  onSelect={(e) => setGender(e.target.value)}
+                >
+                  {gender || "Gender"}
+                </div>
+                <ul
+                  tabIndex={-1}
+                  className="dropdown-content menu bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm"
+                >
+                  <li>
+                    <button onClick={() => setGender("male")}>Male</button>
+                  </li>
+                  <li>
+                    <button onClick={() => setGender("female")}>Female</button>
+                  </li>
+                  <li>
+                    <button onClick={() => setGender("other")}>Other</button>
+                  </li>
+                </ul>
+              </div>
+            </fieldset>
+          </div>
+
+          <fieldset className="fieldset">
+            <label className="label" htmlFor="about">
+              About
+            </label>
+            <textarea
+              id="about"
+              value={about}
+              className="textarea h-24"
+              placeholder="About"
+              onChange={(e) => setAbout(e.target.value)}
+            ></textarea>
+          </fieldset>
+
+          <p className="text-red-700 text-sm">{error}</p>
+          <div className="card-actions justify-center mt-4">
+            <button className="btn btn-primary" onClick={saveProfile}>
+              Save Profile
+            </button>
+          </div>
+        </div>
+      </div>
+      <div className="flex-0">
+        <UserCard
+          user={{ firstName, lastName, age, gender, about, photoUrl }}
+        />
+      </div>
+      {showToast && (
+        <div className="toast toast-top toast-center">
+          <div className="alert alert-success">
+            <span>Profile Saved successfully.</span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default EditProfile;

@@ -10,6 +10,13 @@ const UserCard = ({ user }) => {
         <h2 className="card-title">
           {user.firstName} {user.lastName}
         </h2>
+        {user.age && user.gender && (
+          <p>
+            {user.age}
+            {","}
+            {user.gender}
+          </p>
+        )}
         <p>{user.about}</p>
         <div className="card-actions justify-end">
           <button className="btn btn-secondary">Interested</button>
