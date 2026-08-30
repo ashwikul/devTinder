@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
 import UserCard from "./UserCard";
 import axios from "axios";
 import { BASE_URL } from "../utils/constants";
@@ -8,12 +7,13 @@ import { addUser } from "../store/userSlice";
 
 const EditProfile = ({ user }) => {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
   const [firstName, setFirstName] = useState(user.firstName);
   const [lastName, setLastName] = useState(user.lastName);
-  const [age, setAge] = useState(user.age);
+  const [age, setAge] = useState(user.age || "");
   const [gender, setGender] = useState(user.gender);
   const [about, setAbout] = useState(user.about);
+  const [skills, setSkills] = useState(user.skills || "");
+  const [isPremium] = useState(user.isPremium);
   const [photoUrl, setPhotoUrl] = useState(user.photoUrl);
   const [error, setError] = useState("");
   const [showToast, setShowToast] = useState(false);
@@ -31,6 +31,7 @@ const EditProfile = ({ user }) => {
           gender,
           about,
           photoUrl,
+          skills,
         },
         { withCredentials: true },
       );
@@ -39,7 +40,10 @@ const EditProfile = ({ user }) => {
       setShowToast(true);
       setTimeout(() => setShowToast(false), 400);
     } catch (e) {
-      setError(e.response.data);
+      console.log("STATUS:", e.response?.status);
+      console.log("DATA:", e.response?.data);
+      console.log("FULL ERROR:", e);
+      setError(e.response?.data || "Something went wrong");
     }
   };
   return (
@@ -110,7 +114,6 @@ const EditProfile = ({ user }) => {
                   tabIndex={0}
                   role="button"
                   className="btn m-1 capitalize input"
-                  onSelect={(e) => setGender(e.target.value)}
                 >
                   {gender || "Gender"}
                 </div>
@@ -131,6 +134,32 @@ const EditProfile = ({ user }) => {
               </div>
             </fieldset>
           </div>
+
+          <fieldset className="fieldset bg-base-100 border-base-300 rounded-box w-64 border p-4  cursor-not-allowed">
+            <label className="label  cursor-not-allowed">
+              <input
+                type="checkbox"
+                className="toggle  cursor-not-allowed"
+                checked={user.isPremium}
+                onClick={(e) => e.preventDefault()}
+              />
+              Premium Member
+            </label>
+          </fieldset>
+
+          <fieldset className="fieldset">
+            <label className="label" htmlFor="skills">
+              Skills
+            </label>
+            <input
+              type="text"
+              value={skills}
+              id="skills"
+              className="input"
+              placeholder="Enter your skills"
+              onChange={(e) => setSkills(e.target.value)}
+            />
+          </fieldset>
 
           <fieldset className="fieldset">
             <label className="label" htmlFor="about">

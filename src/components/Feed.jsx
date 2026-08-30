@@ -11,7 +11,6 @@ const Feed = () => {
   console.log("feed", feed);
 
   const getFeed = async () => {
-    // if (!feed) return;
     try {
       const response = await axios.get(BASE_URL + "/feed", {
         withCredentials: true,
@@ -27,6 +26,12 @@ const Feed = () => {
     getFeed();
   }, []);
   if (!feed) return;
+  if (feed.length <= 0)
+    return (
+      <h1 className="flex justify-center my-10 min-h-screen text-2xl text-bold">
+        No new users found
+      </h1>
+    );
   return (
     <div className="flex justify-center my-10">
       <UserCard user={feed[0]} />

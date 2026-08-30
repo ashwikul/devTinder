@@ -1,11 +1,15 @@
 import { configureStore } from "@reduxjs/toolkit";
-import userSlice from "./userSlice";
-import feedSlice from "./feedSlice";
+import userReducer from "./userSlice";
+import feedReducer from "./feedSlice";
+import connectionReducer from "./connectionSlice";
+import requestReducer from "./requestSlice";
 
 const appStore = configureStore({
   reducer: {
-    user: userSlice,
-    feed: feedSlice,
+    user: userReducer,
+    feed: feedReducer,
+    connections: connectionReducer,
+    requests: requestReducer,
   },
 });
 
